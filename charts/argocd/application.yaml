@@ -1,0 +1,28 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: template-helm-modelo
+  namespace: argocd
+  labels:
+    projeto: devops
+    produto: template-helm-modelo
+    ambiente: prod
+
+spec:
+  project: devops
+  source:
+    repoURL: https://dev.azure.com/dr34mt34m/DEVOPS/_git/template-helm-modelo-devops
+    targetRevision: HEAD
+    path: charts/infra
+    helm:
+      valueFiles:
+        - values.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: infraestrutura
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

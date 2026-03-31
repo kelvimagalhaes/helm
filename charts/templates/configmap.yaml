@@ -1,0 +1,25 @@
+{{- $cfg := .Values.configMaps | default dict }}
+{{- if $cfg.enable }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ printf "%s-%s" (include "template-helm.fullname" .) (.Values.configMaps.name | default "configmap") }}
+  labels:
+    {{- include "template-helm.commonLabels" . | nindent 4 }}
+data:
+{{- if and $cfg.sources.inline $cfg.sources.inline.enable }}
+{{- range $cfg.sources.inline.items }}
+  {{ .name }}: |-
+{{ .value | nindent 4 }}
+{{- end }}
+{{- end }}
+{{- if and $cfg.sources.files $cfg.sources.files.enable }}
+{{- range $pattern := $cfg.sources.files.paths }}
+{{- range $path, $_ := $.Files.Glob $pattern }}
+  {{ base $path }}: |-
+{{ $.Files.Get $path | nindent 4 }}
+{{- end }}
+{{- end }}
+{{- end }}
+{{- end }}

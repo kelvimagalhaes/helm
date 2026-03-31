@@ -1,0 +1,25 @@
+{{- if (.Values.pvcs | default dict).enable | default false }}
+{{- range .Values.pvcs.pvc }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ .name }}
+  labels:
+    {{- with .labels }}
+    {{ toYaml . | nindent 4 }}
+    {{- else }}
+    app: {{ $.Chart.Name }}
+    {{- end }}
+spec:
+  accessModes:
+    - {{ .accessMode | default "ReadWriteMany" }}
+  resources:
+    requests:
+      storage: {{ .storageSize | default "1Gi" }}
+  storageClassName: {{ .storageClassName | default "" | quote }}
+  {{- if and .pvBind (eq .pvBind.enable true) }}
+  volumeName: {{ .pvBind.volumeName | quote }}
+  {{- end }}
+{{- end }}
+{{- end }}

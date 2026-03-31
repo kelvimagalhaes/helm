@@ -1,0 +1,64 @@
+{{- if (.Values.services | default dict).enable | default false }}
+{{- range .Values.services.service }}
+{{- if .enabled | default true }}
+{{- $svc := . }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "template-helm.fullname" $ }}-{{ $svc.name }}
+  labels:
+    {{- include "template-helm.commonLabels" $ | nindent 4 }}
+    {{- if $svc.labels }}
+    {{- toYaml $svc.labels | nindent 4 }}
+    {{- end }}
+  annotations:
+    {{- if $svc.annotations }}
+    {{- toYaml $svc.annotations | nindent 4 }}
+    {{- end }}
+spec:
+  type: {{ $svc.type | default "ClusterIP" }}
+  {{- if $svc.headless }}
+  clusterIP: None
+  {{- end }}
+  
+  {{- if $svc.externalIPs }}
+  externalIPs:
+    {{- toYaml $svc.externalIPs | nindent 4 }}
+  {{- end }}
+  
+  {{- if $svc.loadBalancerIP }}
+  loadBalancerIP: {{ $svc.loadBalancerIP | quote }}
+  {{- end }}
+  
+  {{- if $svc.externalTrafficPolicy }}
+  externalTrafficPolicy: {{ $svc.externalTrafficPolicy | quote }}
+  {{- end }}
+  
+  {{- if $svc.sessionAffinity }}
+  sessionAffinity: {{ $svc.sessionAffinity | quote }}
+  {{- if $svc.sessionAffinityConfig }}
+  sessionAffinityConfig:
+    {{- toYaml $svc.sessionAffinityConfig | nindent 4 }}
+  {{- end }}
+  {{- end }}
+  
+  selector:
+    {{- include "template-helm.selectorLabels" $ | nindent 4 }}
+    {{- if $svc.selector }}
+    {{- toYaml $svc.selector | nindent 4 }}
+    {{- end }}
+  
+  ports:
+    {{- range $port := $svc.ports }}
+    - name: {{ $port.name | quote }}
+      protocol: {{ $port.protocol | default "TCP" | quote }}
+      port: {{ $port.port }}
+      targetPort: {{ $port.targetPort | default $port.port }}
+      {{- if and (eq $svc.type "NodePort") $port.nodePort }}
+      nodePort: {{ $port.nodePort }}
+      {{- end }}
+    {{- end }}
+{{- end }}
+{{- end }}
+{{- end }}

@@ -1,0 +1,178 @@
+{{- if (.Values.deployment | default dict).enable | default false }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "template-helm.fullname" . }}
+  labels:
+    {{- include "template-helm.commonLabels" . | nindent 4 }}
+    app.kubernetes.io/environment: {{ .Values.global.ambiente | quote }}
+    app.kubernetes.io/namespace: {{ .Values.global.namespace | quote }}
+spec:
+  replicas: {{ .Values.deployment.replicas | default 0 }}
+  revisionHistoryLimit: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 25%
+      maxSurge: 25%
+  selector:
+    matchLabels:
+      {{- include "template-helm.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "template-helm.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/environment: {{ .Values.global.ambiente | quote }}
+        app.kubernetes.io/namespace: {{ .Values.global.namespace | quote }}
+    spec:
+
+      {{- if and (.Values.nodeSelector) (.Values.nodeSelector.enable | default false) }}
+      nodeSelector:
+        {{- range $key, $val := (.Values.nodeSelector.labels | default dict) }}
+        {{ $key }}: {{ $val | quote }}
+        {{- end }}
+      {{- end }}
+
+      {{- if and (.Values.tolerations) (.Values.tolerations.enable | default false) }}
+      tolerations:
+        {{- range .Values.tolerations.tolerations | default list }}
+        - key: "{{ .key }}"
+          operator: "{{ .operator }}"
+          value: "{{ .value }}"
+          effect: "{{ .effect }}"
+        {{- end }}
+      {{- end }}
+
+      {{- if gt (len .Values.deployment.containers) 0 }}
+      containers:
+        {{- range $container := .Values.deployment.containers }}
+        - name: {{ $container.name }}
+          image: {{ $container.image.name }}:{{ $container.image.tag }}
+          imagePullPolicy: {{ $container.image.pullPolicy | default "IfNotPresent" }}
+
+          {{- if $container.ports }}
+          ports:
+            {{- range $port := $container.ports }}
+            -{{- if hasKey $port "containerPort" }} containerPort: {{ $port.containerPort }}{{- end }}
+              {{- if and (hasKey $port "protocol") $port.protocol }}
+              protocol: {{ $port.protocol }}
+              {{- end }}
+              {{- if and (hasKey $port "name") $port.name }}
+              name: {{ $port.name }}
+              {{- end }}
+            {{- end }}
+          {{- end }}
+
+          {{- if and $container.envs ($container.envs.enable | default false) }}
+          env:
+            {{- range $env := $container.envs.env | default list }}
+            - name: {{ $env.key }}
+              value: {{ $env.value | quote }}
+            {{- end }}
+          {{- end }}
+
+          {{- if and $container.envFrom ($container.envFrom.enable | default false) }}
+          envFrom:
+            {{- range $container.envFrom.secrets | default list }}
+            - secretRef:
+                name: {{ .name }}
+            {{- end }}
+          {{- end }}
+
+          {{- if and $container.command ($container.command.enable | default false) }}
+          command:
+            {{- toJson ($container.command.command | default list) | nindent 12 }}
+          {{- end }}
+
+          {{- if and $container.volumeMounts ($container.volumeMounts.enable | default false) }}
+          volumeMounts:
+            {{- range $volumeMount := $container.volumeMounts.volumes | default list }}
+            - name: {{ $volumeMount.name }}
+              mountPath: {{ $volumeMount.mountPath }}
+              {{- if $volumeMount.subPath }}
+              subPath: {{ $volumeMount.subPath }}
+              {{- end }}
+              {{- if $volumeMount.subPathExpr }}
+              subPathExpr: {{ $volumeMount.subPathExpr | quote }}
+              {{- end }}
+              readOnly: {{ $volumeMount.readOnly | default false }}
+            {{- end }}
+          {{- end }}
+
+          resources:
+            requests:
+              cpu: "{{ $container.resources.requests.cpu }}"
+              memory: "{{ $container.resources.requests.memory }}"
+            limits:
+              cpu: "{{ $container.resources.limits.cpu }}"
+              memory: "{{ $container.resources.limits.memory }}"
+
+          {{- if and $container.probes ($container.probes.enable | default false) }}
+          startupProbe:
+            tcpSocket:
+              port: {{ $container.probes.port }}
+            failureThreshold: {{ $container.probes.startupFailureThreshold | default 10 }}
+            periodSeconds: 5
+            timeoutSeconds: 1
+            successThreshold: 1
+
+          livenessProbe:
+            tcpSocket:
+              port: {{ $container.probes.port }}
+            initialDelaySeconds: {{ $container.probes.liveness.initialDelaySeconds | default 10 }}
+            periodSeconds: {{ $container.probes.liveness.periodSeconds | default 10 }}
+            timeoutSeconds: {{ $container.probes.liveness.timeoutSeconds | default 1 }}
+            successThreshold: {{ $container.probes.liveness.successThreshold | default 1 }}
+            failureThreshold: {{ $container.probes.liveness.failureThreshold | default 3 }}
+
+          readinessProbe:
+            tcpSocket:
+              port: {{ $container.probes.port }}
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            timeoutSeconds: 1
+            successThreshold: 1
+            failureThreshold: 3
+          {{- end }}
+
+        {{- end }}
+      {{- end }}
+
+      {{- if gt (len .Values.deployment.containers) 0 }}
+      imagePullSecrets:
+        {{- $container := index .Values.deployment.containers 0 }}
+        {{- if and $container.imagePullSecrets ($container.imagePullSecrets.enable | default false) }}
+          {{- range $secret := $container.imagePullSecrets.secrets }}
+        - name: {{ $secret.name }}
+          {{- end }}
+        {{- end }}
+      {{- end }}
+
+      {{- if .Values.volumes }}
+      volumes:
+        {{- range $volume := .Values.volumes | default list }}
+        {{- if $volume.enable | default false }}
+        - name: {{ $volume.name }}
+          {{- $type := $volume.type }}
+          {{- if eq $type "configMap" }}
+          configMap:
+            name: {{ $volume.configMapName }}
+          {{- else if eq $type "nfs" }}
+          nfs:
+            server: {{ $volume.server }}
+            path: {{ $volume.path }}
+          {{- else if eq $type "secret" }}
+          secret:
+            secretName: {{ $volume.secretName }}
+          {{- else if eq $type "hostPath" }}
+          hostPath:
+            path: {{ $volume.path }}
+          {{- else if eq $type "persistentVolumeClaim" }}
+          persistentVolumeClaim:
+            claimName: {{ $volume.claimName }}
+          {{- end }}
+        {{- end }}
+        {{- end }}
+      {{- end }}
+{{- end }}

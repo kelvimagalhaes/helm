@@ -1,0 +1,41 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: template-helm-modelo
+  namespace: argocd
+spec:
+  generators:
+    - list:
+        elements:
+          - name: template-helm-modelo
+            path: charts/infra
+            namespace: infraestrutura
+            projeto: devops
+            produto: helm
+            ambiente: infra
+
+  template:
+    metadata:
+      name: '{{name}}-{{ambiente}}'
+      labels:
+        projeto: '{{projeto}}'
+        produto: '{{produto}}'
+        ambiente: '{{ambiente}}'
+
+    spec:
+      project: inovvati
+      source:
+        repoURL: https://dev.azure.com/dr34mt34m/DEVOPS/_git/template-helm-modelo-devops
+        targetRevision: HEAD
+        path: '{{path}}'
+        helm:
+          valueFiles:
+            - values.yaml
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: '{{namespace}}'
+      syncPolicy:
+        automated:
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true

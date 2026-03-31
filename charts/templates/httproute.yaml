@@ -1,0 +1,96 @@
+{{- with .Values.httproutes }}
+{{- $ := $ }}
+
+{{- $fullname := include "template-helm.fullname" $ }}
+
+{{- range .routes }}
+
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: {{ $fullname }}-{{ .typeDns | default (.hostname | replace "." "-") | trunc 63 | trimSuffix "-" }}-httproute
+  labels:
+    {{- include "template-helm.commonLabels" $ | nindent 4 }}
+
+spec:
+  parentRefs:
+    {{- $gateway := .gateway | default dict }}
+    - name: {{ $gateway.name | default (printf "traefik-gateway-%s" .typeDns) }}
+      namespace: {{ $gateway.namespace | default "traefik" }}
+      sectionName: {{ $gateway.sectionName | default "websecure" }}
+
+  {{- if or .hostnames .hostname }}
+  hostnames:
+    {{- if .hostname }}
+    - {{ .hostname | quote }}
+    {{- end }}
+    {{- range .hostnames }}
+    - {{ . | quote }}
+    {{- end }}
+  {{- end }}
+
+  rules:
+    {{- if .paths }}
+    {{- range .paths }}
+    - matches:
+        - path:
+            type: {{ .pathType | default "PathPrefix" }}
+            value: {{ .path | quote }}
+      
+      {{- if .middlewares }}
+      filters:
+        {{- range .middlewares }}
+        - type: ExtensionRef
+          extensionRef:
+            group: traefik.io
+            kind: Middleware
+            name: {{ . }}
+        {{- end }}
+      {{- end }}
+
+      backendRefs:
+        - name: {{ .service }}
+          port: {{ .port }}
+          {{- if .weight }}
+          weight: {{ .weight }}
+          {{- end }}
+    {{- end }}
+    {{- else }}
+    {{- range .rules }}
+    - matches:
+        {{- range .matches }}
+        - path:
+            type: {{ .path.type }}
+            value: {{ .path.value | quote }}
+        {{- end }}
+
+      {{- with .middlewares }}
+      {{- if .enabled | default false }}
+      {{- with .list }}
+      filters:
+        {{- range . }}
+        {{- if .enabled | default false }}
+        - type: ExtensionRef
+          extensionRef:
+            group: traefik.io
+            kind: Middleware
+            name: {{ .name }}
+        {{- end }}
+        {{- end }}
+      {{- end }}
+      {{- end }}
+      {{- end }}
+
+      backendRefs:
+        {{- range .backends }}
+        - name: {{ .name }}
+          port: {{ .port }}
+          {{- if .weight }}
+          weight: {{ .weight }}
+          {{- end }}
+        {{- end }}
+    {{- end }}
+{{- end }}
+{{- end }}
+{{- end }}

@@ -1,0 +1,21 @@
+{{- if and .Values.middlewares ( .Values.middlewares.enabled | default false ) }}
+{{- $ := . }}
+{{- range .Values.middlewares.list }}
+{{- if .enabled }}
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: {{ .name }}
+  namespace: {{ .namespace }}
+  labels:
+    {{- include "template-helm.commonLabels" $ | nindent 4 }}
+spec:
+  {{- if eq .type "basicAuth" }}
+  basicAuth:
+    secret: {{ .secret }}
+    realm: {{ .realm | quote }}
+  {{- end }}
+{{- end }}
+{{- end }}
+{{- end }}

@@ -1,0 +1,546 @@
+global:
+  ambiente: infra
+  namespace: infraestrutura
+
+fullnameOverride: nome-projeto
+
+##################################################
+#           Valores para o Deployment            #
+##################################################
+deployment:
+  enable: false  # Altere para "true" para ativar o deployment
+  replicas: 1    # Número de réplicas do pod
+
+  containers:
+    - name: nome-projeto
+      image:
+        name: httpd
+        tag: "${DEPLOYMENT_IMAGE_TAG}"
+        pullPolicy: IfNotPresent # Always | IfNotPresent | Never
+
+      ports:
+        - name: http
+          containerPort: 80
+          protocol: TCP
+        - name: metrics
+          containerPort: 8080
+          protocol: TCP
+
+      resources:
+        requests:
+          cpu: "200m"
+          memory: "256Mi"
+        limits:
+          cpu: "500m"
+          memory: "512Mi"
+
+      # Variáveis de ambiente
+      envs:
+        enable: false # true para ativar envs
+        env:
+          - key: TZ
+            value: America/Campo_Grande
+          # Custom VARS
+
+          # Close Custom
+
+      envFrom:
+        enable: false
+        secrets:
+          - name: nome-secrets
+
+
+      # Sobrescrever comando padrão (opcional)
+      command:
+        enable: false
+        command: ["meu-comando"]
+
+      # Montagens de volumes (opcional)
+      volumeMounts:
+        enable: false
+        volumes:
+          - name: nome-volumemounts
+            mountPath: /mnt/data
+            readOnly: false
+
+      # ImagePullSecrets (opcional, para imagens privadas)
+      imagePullSecrets:
+        enable: false
+        secrets:
+          - name: registry-inovvati
+
+      # Probes (verificação de integridade)
+      probes:
+        enable: false
+        path: /
+        port: 80
+        startupFailureThreshold: 10
+        liveness:
+          initialDelaySeconds: 10
+          periodSeconds: 10
+          timeoutSeconds: 1
+          successThreshold: 1
+          failureThreshold: 3
+
+# Seletor de Nodes (opcional, filtrar nós específicos)
+nodeSelector:
+  enable: false
+  labels:
+    dedicated: nome-labels
+
+# Tolerations (opcional, tolerar certas taints nos nós)
+tolerations:
+  enable: false
+  tolerations:
+    - key: "dedicated"
+      operator: "Equal"
+      value: "valor"
+      effect: "NoSchedule"
+
+volumes:
+  # Volume ConfigMap (arquivos de configuração)
+  - name: nome-configmap
+    enable: false
+    type: configMap
+    configMapName: nome-configmap
+
+  # Volume NFS (compartilhado entre pods)
+  - name: application-nfs-volume
+    enable: false
+    type: nfs
+    server: nfs.inovvati.corp
+    path: /path
+
+  # Volume Secret (informações sensíveis)
+  - name: my-secret
+    enable: false
+    type: secret
+    secretName: my-secret
+
+  # Volume HostPath (diretório do host)
+  - name: nome-hostpath
+    enable: false
+    type: hostPath
+    path: /host/data
+
+  # Volume PVC (persistentVolumeClaim existente)
+  - name: nome-pvc
+    enable: false
+    type: persistentVolumeClaim
+    claimName: nome-pvc
+
+##################################################
+#           Valores para o service               #
+##################################################
+services:
+  enable: false
+
+  service:
+    - name: service
+      enabled: false
+
+      type: ClusterIP       # ClusterIP | NodePort | LoadBalancer
+      headless: false         # Define clusterIP: None
+
+      annotations: {}
+
+      ports:
+        - name: http
+          protocol: TCP
+          port: 80
+          targetPort: 80
+
+# Tipo NodePort
+#        - name: nome-port
+#          protocol: TCP
+#          port: 80
+#          targetPort: 80
+#          nodePort: 30001
+
+##################################################
+#            Valores para o HPA                  #
+##################################################
+hpa:
+  enable: false
+
+  targetKind: Deployment                 # Ou StatefulSet
+  targetNameOverride: ""                # Opcional. Se vazio, usa .Chart.Name
+
+  minReplicas: 2
+  maxReplicas: 10
+
+  metrics:
+    cpu:
+      enabled: false
+      averageUtilization: 80
+
+    memory:
+      enabled: false
+      averageUtilization: 80
+
+    custom: []                           # Suporte a métricas customizadas (ex: Prometheus Adapter)
+    # - type: Pods
+    #   metric:
+    #     name: requests_per_second
+    #   target:
+    #     type: AverageValue
+    #     averageValue: 100
+
+
+##################################################
+#            Valores para o ingress              #
+##################################################
+ingress:
+  enable: false
+  ingressClassName: nginx
+
+  annotations:
+    enable: false
+    list:
+      - key: nginx.ingress.kubernetes.io/rewrite-target
+        value: /$1
+
+  rules:
+    - host: dns.inovvati.corp
+      paths:
+        - path: /caminho1
+          pathType: Prefix
+          service:
+            name: nome-projeto-service
+            port: 80
+
+##################################################
+#              Valores HTTPRoutes                #
+##################################################
+httproutes:
+  enabled: false
+
+  routes:
+    - hostname: dns-interno.inovvati.corp
+      typeDns: internal
+      paths:
+        - path: /
+          service: nome-projeto-service
+          port: 8080
+          weight: 100
+          middlewares:
+            - strip-api-prefix
+
+#    - hostname: dns-interno.inovvati.com.br
+#      typeDns: public
+#      paths:
+#        - path: /
+#          service: nome-projeto-service
+#          port: 8080
+#          weight: 100
+#          middlewares:
+#            - strip-api-prefix
+
+
+##################################################
+#              Valores para o PV                 #
+##################################################
+pvs:
+  enable: false
+
+  pv:
+    - name: nome-pv
+      storage: 1Gi
+      storageClassName: {nfs-hom-hostpath,nfs-prod-hostpath}
+      accessMode: ReadWriteOnce
+
+      nfs:
+        server: {ip,dns}
+        path: /caminho
+
+      labels:
+        app: nome-label
+
+      claimRef:
+        name: nome-pvc
+        namespace: homologacao
+
+##################################################
+#              Valores para o PVC                #
+##################################################
+pvcs:
+  enable: false
+
+  pvc:
+    - name: nome-pvc
+      accessMode: ReadWriteOnce
+      storageSize: 1Gi
+      storageClassName: {nfs-hom-hostpath,nfs-prod-hostpath}
+
+      labels:
+        app: nome-label
+
+      pvBind:
+        enable: false
+        volumeName: nome-pv
+
+##################################################
+#          Valores para a secrets                #
+##################################################  
+secrets:
+  enable: false
+
+  secret:
+    - name: nome-secret
+      type: Opaque
+
+      # Valores devem ser base64 codificados!
+      data:
+        DB_PASSWORD: ""
+        EMAIL_PASSWORD: ""
+        JASPER_PASS: ""
+
+
+##################################################
+#          Valores para os ConfigMaps            #
+##################################################
+configMaps:
+  enable: false
+  name: configmap
+  
+  sources:
+    inline:
+      enable: false
+      items:
+        - name: arquivo.conf
+          value: |
+            app.name=MeuApp
+            app.env=prod
+
+        - name: arquivo2.coonf
+          value: |
+            app.name=MeuApp
+            app.env=prod
+
+    files:
+      enable: false
+
+      paths:
+        - "files/*"
+        - "*/files/*"
+        - "*/*/files/*"
+
+##################################################
+#           Valores para o StatefulSet           #
+##################################################
+statefulset:
+  enable: false
+  replicas: 1
+  serviceName: template-helm-headless
+
+  containers:
+    - name: template-helm
+      image:
+        name: httpd
+        tag: latest
+
+      ports:
+        - name: amqp
+          containerPort: 5672
+          protocol: TCP
+        - name: http
+          containerPort: 15672
+          protocol: TCP
+
+      resources:
+        requests:
+          cpu: "200m"
+          memory: "256Mi"
+        limits:
+          cpu: "500m"
+          memory: "512Mi"
+
+      envs:
+        enable: false
+        env:
+          - key: TZ
+            value: America/Campo_Grande
+          # Custom VARS
+
+
+          # Close Custom
+
+      command:
+        enable: false
+        command: ["/start.sh"]
+
+      volumeMounts:
+        enable: false
+        volumes:
+          - name: nome-volumemounts
+            mountPath: /mnt/data
+            readOnly: false
+
+      imagePullSecrets:
+        enable: false
+        secrets:
+          - name: registry-inovvati
+
+      probes:
+        enable: false
+        path: /
+        port: 80
+        startupFailureThreshold: 10
+
+  # PVCs via volumeClaimTemplates
+  volumeClaims:
+    - enable: true
+      name: data
+      accessModes: [ReadWriteOnce]
+      storageClassName: longhorn
+      storage: 1Gi
+
+# volumes comuns ficam na raiz
+volumes:
+  - name: config-volume
+    enable: false
+    type: configMap
+    configMapName: nome-configmap
+
+  - name: nfs-volume
+    enable: false
+    type: nfs
+    server: nfs.inovvati.corp
+    path: /path
+
+  - name: secret-volume
+    enable: false
+    type: secret
+    secretName: my-secret
+
+  - name: local-volume
+    enable: false
+    type: hostPath
+    path: /host/data
+
+  - name: nome-volume
+    enable: true
+    type: persistentVolumeClaim
+    claimName: nome-pvc
+
+##################################################
+#           Valores para o job                  #
+##################################################
+job:
+  enable: false                           # Ativar/desativar o recurso Job
+  backoffLimit: 1                         # Número máximo de tentativas ao falhar
+  restartPolicy: Never                    # Política de reinicialização do Job (Never ou OnFailure)
+  ttlSecondsAfterFinished: 3600           # Tempo para remover o job após finalização
+  activeDeadlineSeconds: 600              # Tempo máximo permitido para execução
+
+  annotations:
+    enable: false                          # Ativa/desativa annotations no Job
+    list:                                  # Lista de annotations a aplicar
+      argocd.argoproj.io/hook: Sync
+      argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+
+  containers:
+    - name: nome-container
+      image:
+        name: "harbor.inovvati.com.br/imagem"
+        tag: "tag"
+
+      ports:
+        containerPort: 8080               # Porta do container, deixe vazio caso não utilize
+
+      resources:                          # Recomendado sempre declarar recursos!
+        requests:
+          cpu: "100m"
+          memory: "128Mi"
+        limits:
+          cpu: "250m"
+          memory: "256Mi"
+
+      envs:
+        enable: false
+        env:
+          - key: TZ
+            value: America/Campo_Grande
+          # Custom VARS
+
+          # Close Custom
+
+      envFrom:
+        enable: false
+        secretName:
+          - name: nome-secret
+
+      command:
+        enable: false
+        command: ["/bin/sh", "-c"]
+        args: ["comando"]
+
+      entrypoint:
+        enable: false
+        entrypoint: "/start.sh"
+
+      imagePullSecrets:
+        enable: false
+        secrets:
+          - name: registry-inovvati
+
+      volumeMounts:
+        enable: false
+        volumes:
+          - name: nome-volume
+            mountPath: /mnt/data
+            readOnly: false
+
+volumes:
+  - name: nome-configmap-volume
+    enable: false
+    type: configMap
+    configMapName: nome-projeto-configmap
+
+  - name: nfs-volume
+    enable: false
+    type: nfs
+    server: nfs.example.com
+    path: /path/to/nfs
+
+  - name: my-secret
+    enable: false
+    type: secret
+    secretName: my-secret
+
+  - name: nome-hostpath-volume
+    enable: false
+    type: hostPath
+    path: "/data"
+
+  - name: nome-pvc-volume
+    enable: false
+    type: persistentVolumeClaim
+    claimName: nome-pvc
+
+##################################################
+#           Valores para o Aplication            #
+##################################################
+
+application:
+  enable: false
+  namespace: argocd
+  project: default
+  repoURL: url-repo-gitops-https
+  targetRevision: HEAD
+  path: charts/{AMBIENTE}
+  valueFiles:
+    - values.yaml
+  destinationServer: https://kubernetes.default.svc
+  destinationNamespace: namespace-app
+
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+
+##################################################
+#            Recursos Desabilitados              #
+##################################################
