@@ -1,6 +1,6 @@
 global:
   ambiente: dev | hom | qa | prod
-  namespace: desenvolvimento | homologacao | qualidade | producao
+  namespace: desenvolvimento | homologacao | qualidade | infraestrutura | producao
 
 fullnameOverride: invs{001-999}-nome-app-{dev,hom,qa,prod}
 
