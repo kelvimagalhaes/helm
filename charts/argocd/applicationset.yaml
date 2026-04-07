@@ -8,7 +8,7 @@ spec:
     - list:
         elements:
           - name: invs{001-999}-nome-app
-            path: charts/{dev,hom,qa,infra,prod}
+            path: charts/{dev,hom,qa,prod}
             namespace: {desenvolvimento,homologacao,qualidade,infraestrutura,producao}
             projeto: nome-projeto
             produto: nome-produto
