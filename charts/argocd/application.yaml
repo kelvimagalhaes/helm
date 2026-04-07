@@ -1,25 +1,25 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: template-helm-modelo
+  name: invs{001-999}-nome-app-{dev,hom,qa,prod}
   namespace: argocd
   labels:
     projeto: devops
-    produto: template-helm-modelo
-    ambiente: prod
+    produto: nome-produto
+    ambiente: {dev,hom,qa,prod}
 
 spec:
   project: devops
   source:
-    repoURL: https://dev.azure.com/dr34mt34m/DEVOPS/_git/template-helm-modelo-devops
+    repoURL: https://dev.azure.com/dr34mt34m/DEVOPS/_git/nome-app-devops
     targetRevision: HEAD
-    path: charts/infra
+    path: charts/{dev,hom,qa,prod}
     helm:
       valueFiles:
         - values.yaml
   destination:
     server: https://kubernetes.default.svc
-    namespace: infraestrutura
+    namespace: {desenvolvimento,homologacao,qualidade,producao}
   syncPolicy:
     automated:
       prune: true
