@@ -1,18 +1,18 @@
 apiVersion: argoproj.io/v1alpha1
 kind: ApplicationSet
 metadata:
-  name: template-helm-modelo
+  name: invs{001-999}-nome-app
   namespace: argocd
 spec:
   generators:
     - list:
         elements:
-          - name: template-helm-modelo
-            path: charts/infra
-            namespace: infraestrutura
-            projeto: devops
-            produto: helm
-            ambiente: infra
+          - name: invs{001-999}-nome-app
+            path: charts/{dev,hom,qa,infra,prod}
+            namespace: {desenvolvimento,homologacao,qualidade,infraestrutura,producao}
+            projeto: nome-projeto
+            produto: nome-produto
+            ambiente: {dev,hom,qa,prod}
 
   template:
     metadata:
@@ -23,9 +23,9 @@ spec:
         ambiente: '{{ambiente}}'
 
     spec:
-      project: inovvati
+      project: nome-project
       source:
-        repoURL: https://dev.azure.com/dr34mt34m/DEVOPS/_git/template-helm-modelo-devops
+        repoURL: https://dev.azure.com/dr34mt34m/DEVOPS/_git/nome-app-devops
         targetRevision: HEAD
         path: '{{path}}'
         helm:
