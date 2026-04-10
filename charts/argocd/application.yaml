@@ -1,7 +1,7 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: invs{001-999}-nome-app-{dev,hom,qa,prod}
+  name: iplt{001-999}-nome-app-{dev,hom,qa,prod}
   namespace: argocd
   labels:
     projeto: devops
