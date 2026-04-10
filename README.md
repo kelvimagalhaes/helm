@@ -141,8 +141,7 @@ spec:
 
 ## Manutenção
 - **Equipe DevOps Inovvati**
-- Email: infraestrutura@inovvati.com.br
-- [Intranet Inovvati](https://dns.inovvati.corp)
+- Email: infra@inovvati.com.br
 
 ## Fontes e Referências
 - [Documentação Helm](https://helm.sh/docs/)
