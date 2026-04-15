@@ -1,11 +1,11 @@
 apiVersion: v2
-name: iplt{001-999}-nome-app-{dev,hom,qa,prod}
+name: pid{001-999}-nome-app-{dev,hom,qa,prod}
 description: Helm chart para fazer o deploy do Projeto no Kubernetes
 type: application
 version: 0.0.1
 appVersion: 0.0.1
 keywords:
-  - iplt{001-999}-nome-app-{dev,hom,qa,prod}
+  - pid{001-999}-nome-app-{dev,hom,qa,prod}
 maintainers:
   - name: Equipe DevOps Inovvati
     email: infraestrutura@inovvati.com.br

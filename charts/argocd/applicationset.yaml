@@ -1,13 +1,13 @@
 apiVersion: argoproj.io/v1alpha1
 kind: ApplicationSet
 metadata:
-  name: iplt{001-999}-nome-app
+  name: pid{001-999}-nome-app
   namespace: argocd
 spec:
   generators:
     - list:
         elements:
-          - name: iplt{001-999}-nome-app
+          - name: pid{001-999}-nome-app
             path: charts/{dev,hom,qa,prod}
             namespace: {desenvolvimento,homologacao,qualidade,infraestrutura,producao}
             projeto: nome-projeto

@@ -2,7 +2,7 @@ global:
   ambiente: dev | hom | qa | prod
   namespace: desenvolvimento | homologacao | qualidade | infraestrutura | producao
 
-fullnameOverride: iplt{001-999}-nome-app-{dev,hom,qa,prod}
+fullnameOverride: pid{001-999}-nome-app-{dev,hom,qa,prod}
 
 ##################################################
 #           Valores para o Deployment            #
@@ -12,9 +12,9 @@ deployment:
   replicas: 1    # Número de réplicas do pod
 
   containers:
-    - name: iplt{001-999}-nome-app-{dev,hom,qa,prod}
+    - name: pid{001-999}-nome-app-{dev,hom,qa,prod}
       image:
-        name: harbor.inovvati.com.br/{repo}/{iplt{001-999}-nome-app}
+        name: harbor.inovvati.com.br/{repo}/{pid{001-999}-nome-app}
         tag: "${DEPLOYMENT_IMAGE_TAG}"
         pullPolicy: IfNotPresent # Always | IfNotPresent | Never
 
@@ -206,7 +206,7 @@ ingress:
         - path: /caminho1
           pathType: Prefix
           service:
-            name: iplt{001-999}-nome-app-{dev,hom,qa,prod}-service
+            name: pid{001-999}-nome-app-{dev,hom,qa,prod}-service
             port: 80
 
 ##################################################
@@ -220,7 +220,7 @@ httproutes:
       typeDns: internal
       paths:
         - path: /
-          service: iplt{001-999}-nome-app-{dev,hom,qa,prod}-service
+          service: pid{001-999}-nome-app-{dev,hom,qa,prod}-service
           port: 8080
           weight: 100
           middlewares:
@@ -230,7 +230,7 @@ httproutes:
 #      typeDns: public
 #      paths:
 #        - path: /
-#          service: iplt{001-999}-nome-app-{dev,hom,qa,prod}-service
+#          service: pid{001-999}-nome-app-{dev,hom,qa,prod}-service
 #          port: 8080
 #          weight: 100
 #          middlewares:
@@ -331,12 +331,12 @@ configMaps:
 statefulset:
   enable: false
   replicas: 1
-  serviceName: iplt{001-999}-nome-app-{dev,hom,qa,prod}
+  serviceName: pid{001-999}-nome-app-{dev,hom,qa,prod}
 
   containers:
-    - name: iplt{001-999}-nome-app-{dev,hom,qa,prod}
+    - name: pid{001-999}-nome-app-{dev,hom,qa,prod}
       image:
-        name: harbor.inovvati.com.br/{repo}/{iplt{001-999}-nome-app}
+        name: harbor.inovvati.com.br/{repo}/{pid{001-999}-nome-app}
         tag: "${DEPLOYMENT_IMAGE_TAG}"
 
       ports:
@@ -440,9 +440,9 @@ job:
     syncWave: "-1"
 
   containers:
-    - name: iplt{001-999}-nome-app-{dev,hom,qa,prod}
+    - name: pid{001-999}-nome-app-{dev,hom,qa,prod}
       image:
-        name: harbor.inovvati.com.br/{repo}/{iplt{001-999}-nome-app}
+        name: harbor.inovvati.com.br/{repo}/{pid{001-999}-nome-app}
         tag: "${DEPLOYMENT_IMAGE_TAG}"
         pullPolicy: IfNotPresent
 

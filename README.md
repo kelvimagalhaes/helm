@@ -59,7 +59,7 @@ Exemplo de Application:
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: iplt{001-999}-nome-app-{dev,hom,qa,prod}
+  name: pid{001-999}-nome-app-{dev,hom,qa,prod}
   namespace: argocd
 spec:
   project: devops
@@ -86,13 +86,13 @@ Exemplo de ApplicationSet:
 apiVersion: argoproj.io/v1alpha1
 kind: ApplicationSet
 metadata:
-  name: iplt{001-999}-nome-app
+  name: pid{001-999}-nome-app
   namespace: argocd
 spec:
   generators:
     - list:
         elements:
-          - name: iplt{001-999}-nome-app
+          - name: pid{001-999}-nome-app
             path: charts/{dev,hom,qa,prod}
             namespace: <namespace>
             projeto: nome-projeto
@@ -136,7 +136,7 @@ spec:
 - **Middlewares Traefik**: Exemplo de basic-auth
 
 ## Convenções de Nomenclatura
-- `iplt{001-999}-nome-app-{dev,hom,qa,prod}` para releases e recursos
+- `pid{001-999}-nome-app-{dev,hom,qa,prod}` para releases e recursos
 - Labels e anotações padronizadas para rastreabilidade
 
 ## Manutenção
