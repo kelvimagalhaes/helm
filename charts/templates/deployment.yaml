@@ -110,16 +110,20 @@ spec:
 
           {{- if and $container.probes ($container.probes.enable | default false) }}
           startupProbe:
-            tcpSocket:
+            httpGet:
+              path: {{ $container.probes.path | quote }}
               port: {{ $container.probes.port }}
+              scheme: HTTP
             failureThreshold: {{ $container.probes.startupFailureThreshold | default 10 }}
             periodSeconds: 5
             timeoutSeconds: 1
             successThreshold: 1
 
           livenessProbe:
-            tcpSocket:
+            httpGet:
+              path: {{ $container.probes.path | quote }}
               port: {{ $container.probes.port }}
+              scheme: HTTP
             initialDelaySeconds: {{ $container.probes.liveness.initialDelaySeconds | default 10 }}
             periodSeconds: {{ $container.probes.liveness.periodSeconds | default 10 }}
             timeoutSeconds: {{ $container.probes.liveness.timeoutSeconds | default 1 }}
@@ -127,8 +131,10 @@ spec:
             failureThreshold: {{ $container.probes.liveness.failureThreshold | default 3 }}
 
           readinessProbe:
-            tcpSocket:
+            httpGet:
+              path: {{ $container.probes.path | quote }}
               port: {{ $container.probes.port }}
+              scheme: HTTP
             initialDelaySeconds: 5
             periodSeconds: 5
             timeoutSeconds: 1
