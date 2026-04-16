@@ -71,9 +71,9 @@ deployment:
 
       # Probes (verificação de integridade)
       probes:
-        enable: false
+        enable: true
         path: /
-        port: 80
+        port: 8080
         startupFailureThreshold: 10
         liveness:
           initialDelaySeconds: 10
