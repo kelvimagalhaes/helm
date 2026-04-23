@@ -44,6 +44,77 @@ spec:
         {{- end }}
       {{- end }}
 
+      {{- if and (.Values.deployment.initContainers) ((.Values.deployment.initContainers.enable | default false)) }}
+      initContainers:
+        {{- range $container := .Values.deployment.initContainers.containers | default list }}
+        - name: {{ $container.name }}
+          image: {{ $container.image.name }}:{{ $container.image.tag }}
+          imagePullPolicy: {{ $container.image.pullPolicy | default "IfNotPresent" }}
+
+          {{- if $container.ports }}
+          ports:
+            {{- range $port := $container.ports }}
+            -{{- if hasKey $port "containerPort" }} containerPort: {{ $port.containerPort }}{{- end }}
+              {{- if and (hasKey $port "protocol") $port.protocol }}
+              protocol: {{ $port.protocol }}
+              {{- end }}
+              {{- if and (hasKey $port "name") $port.name }}
+              name: {{ $port.name }}
+              {{- end }}
+            {{- end }}
+          {{- end }}
+
+          {{- if and $container.envs ($container.envs.enable | default false) }}
+          env:
+            {{- range $env := $container.envs.env | default list }}
+            - name: {{ $env.key }}
+              value: {{ $env.value | quote }}
+            {{- end }}
+          {{- end }}
+
+          {{- if and $container.envFrom ($container.envFrom.enable | default false) }}
+          envFrom:
+            {{- range $container.envFrom.secrets | default list }}
+            - secretRef:
+                name: {{ .name }}
+            {{- end }}
+          {{- end }}
+
+          {{- if and $container.command ($container.command.enable | default false) }}
+          command:
+            {{- toJson ($container.command.command | default list) | nindent 12 }}
+          {{- end }}
+
+          {{- if and $container.args ($container.args.enable | default false) }}
+          args:
+            {{- toJson ($container.args.args | default list) | nindent 12 }}
+          {{- end }}
+
+          {{- if and $container.volumeMounts ($container.volumeMounts.enable | default false) }}
+          volumeMounts:
+            {{- range $volumeMount := $container.volumeMounts.volumes | default list }}
+            - name: {{ $volumeMount.name }}
+              mountPath: {{ $volumeMount.mountPath }}
+              {{- if $volumeMount.subPath }}
+              subPath: {{ $volumeMount.subPath }}
+              {{- end }}
+              {{- if $volumeMount.subPathExpr }}
+              subPathExpr: {{ $volumeMount.subPathExpr | quote }}
+              {{- end }}
+              readOnly: {{ $volumeMount.readOnly | default false }}
+            {{- end }}
+          {{- end }}
+
+          resources:
+            requests:
+              cpu: "{{ $container.resources.requests.cpu }}"
+              memory: "{{ $container.resources.requests.memory }}"
+            limits:
+              cpu: "{{ $container.resources.limits.cpu }}"
+              memory: "{{ $container.resources.limits.memory }}"
+        {{- end }}
+      {{- end }}
+
       {{- if gt (len .Values.deployment.containers) 0 }}
       containers:
         {{- range $container := .Values.deployment.containers }}
@@ -83,6 +154,11 @@ spec:
           {{- if and $container.command ($container.command.enable | default false) }}
           command:
             {{- toJson ($container.command.command | default list) | nindent 12 }}
+          {{- end }}
+
+          {{- if and $container.args ($container.args.enable | default false) }}
+          args:
+            {{- toJson ($container.args.args | default list) | nindent 12 }}
           {{- end }}
 
           {{- if and $container.volumeMounts ($container.volumeMounts.enable | default false) }}
@@ -177,6 +253,8 @@ spec:
           {{- else if eq $type "persistentVolumeClaim" }}
           persistentVolumeClaim:
             claimName: {{ $volume.claimName }}
+          {{- else if eq $type "emptyDir" }}
+          emptyDir: {}
           {{- end }}
         {{- end }}
         {{- end }}
