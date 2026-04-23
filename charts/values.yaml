@@ -22,6 +22,7 @@ deployment:
           name: harbor.inovvati.com.br/{repo}/{pid{001-999}-nome-app}
           tag: "${DEPLOYMENT_IMAGE_TAG}"
           pullPolicy: IfNotPresent # Always | IfNotPresent | Never
+          updateTagFromPipeline: true
 
         ports:
           - name: init-port
@@ -80,6 +81,7 @@ deployment:
         name: harbor.inovvati.com.br/{repo}/{pid{001-999}-nome-app}
         tag: "${DEPLOYMENT_IMAGE_TAG}"
         pullPolicy: IfNotPresent # Always | IfNotPresent | Never
+        updateTagFromPipeline: true
 
       ports:
         - name: http
@@ -414,6 +416,7 @@ statefulset:
       image:
         name: harbor.inovvati.com.br/{repo}/{pid{001-999}-nome-app}
         tag: "${DEPLOYMENT_IMAGE_TAG}"
+        updateTagFromPipeline: true
 
       ports:
         - name: amqp
@@ -521,6 +524,7 @@ job:
         name: harbor.inovvati.com.br/{repo}/{pid{001-999}-nome-app}
         tag: "${DEPLOYMENT_IMAGE_TAG}"
         pullPolicy: IfNotPresent
+        updateTagFromPipeline: true
 
       ports:
         containerPort: 8080               # Porta do container, deixe vazio caso não utilize
