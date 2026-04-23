@@ -11,6 +11,69 @@ deployment:
   enable: false  # Altere para "true" para ativar o deployment
   replicas: 1    # Número de réplicas do pod
 
+  ##################################################
+  #          InitContainers (opcional)             #
+  ##################################################
+  initContainers:
+    enable: false
+    containers:
+      - name: init-app
+        image:
+          name: harbor.inovvati.com.br/{repo}/{pid{001-999}-nome-app}
+          tag: "${DEPLOYMENT_IMAGE_TAG}"
+          pullPolicy: IfNotPresent # Always | IfNotPresent | Never
+
+        ports:
+          - name: init-port
+            containerPort: 9999
+            protocol: TCP
+
+        resources:
+          requests:
+            cpu: "100m"
+            memory: "128Mi"
+          limits:
+            cpu: "200m"
+            memory: "256Mi"
+
+        # Variáveis de ambiente
+        envs:
+          enable: false
+          env:
+            - key: TZ
+              value: America/Campo_Grande
+
+        envFrom:
+          enable: false
+          secrets:
+            - name: nome-secrets
+
+        # Sobrescrever comando padrão (opcional)
+        command:
+          enable: false
+          command: ["/bin/sh", "-c"]
+
+        # Argumentos (opcional)
+        args:
+          enable: false
+          args:
+            - |
+              echo "init container"
+
+        # Montagens de volumes (opcional)
+        volumeMounts:
+          enable: false
+          volumes:
+            - name: nome-volumemounts
+              mountPath: /mnt/data
+              readOnly: false
+
+        # ImagePullSecrets (opcional, para imagens privadas)
+        imagePullSecrets:
+          enable: true
+          secrets:
+            - name: registry-inovvati
+
   containers:
     - name: pid{001-999}-nome-app-{dev,hom,qa,prod}
       image:
@@ -49,11 +112,17 @@ deployment:
         secrets:
           - name: nome-secrets
 
-
       # Sobrescrever comando padrão (opcional)
       command:
         enable: false
         command: ["meu-comando"]
+
+      # Argumentos (opcional)
+      args:
+        enable: false
+        args:
+          - |
+            echo "meus argumentos"
 
       # Montagens de volumes (opcional)
       volumeMounts:
@@ -62,6 +131,8 @@ deployment:
           - name: nome-volumemounts
             mountPath: /mnt/data
             readOnly: false
+            # subPath: arquivo.conf
+            # subPathExpr: $(POD_NAME)
 
       # ImagePullSecrets (opcional, para imagens privadas)
       imagePullSecrets:
@@ -128,6 +199,11 @@ volumes:
     enable: false
     type: persistentVolumeClaim
     claimName: nome-pvc
+
+  # Volume emptyDir (compartilhado apenas dentro do Pod)
+  - name: nome-emptydir
+    enable: false
+    type: emptyDir
 
 ##################################################
 #           Valores para o service               #
