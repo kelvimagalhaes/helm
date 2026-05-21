@@ -1,14 +1,22 @@
 apiVersion: v2
-name: pid{001-999}-nome-app-{dev,hom,qa,prod}
-description: Helm chart para fazer o deploy do Projeto no Kubernetes
+name: inovvati-workload
+description: Helm chart genérico para deploy de workloads Kubernetes da Inovvati
 type: application
-version: 0.0.1
-appVersion: 0.0.1
+version: 0.2.0
+appVersion: "0.2.0"
+
 keywords:
-  - pid{001-999}-nome-app-{dev,hom,qa,prod}
+  - kubernetes
+  - helm
+  - argocd
+  - gitops
+  - inovvati
+  - workload
+
 maintainers:
   - name: Equipe DevOps Inovvati
     email: infraestrutura@inovvati.com.br
     url: https://dns.inovvati.corp
+
 sources:
-  - https://dr34mt34m@dev.azure.com/dr34mt34m/Infra-PSG/_git/nome-app
+  - https://dev.azure.com/dr34mt34m/DEVOPS/_git/helm
