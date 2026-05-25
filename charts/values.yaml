@@ -47,8 +47,6 @@ deployment:
 
             # Close Custom
 
-
-
         envFrom:
           enable: false
           secrets:
