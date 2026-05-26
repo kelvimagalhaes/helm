@@ -11,9 +11,9 @@ deployment:
   enable: false  # Altere para "true" para ativar o deployment
   replicas: 1    # Número de réplicas do pod
 
-  ##################################################
-  #          InitContainers (opcional)             #
-  ##################################################
+##################################################
+#          InitContainers (opcional)             #
+##################################################
   initContainers:
     enable: false
     containers:
@@ -77,6 +77,10 @@ deployment:
           enable: true
           secrets:
             - name: registry-inovvati
+
+##################################################
+#      FIM InitContainers                        #
+##################################################
 
   containers:
     - name: pid{001-999}-nome-app-{dev,hom,qa,prod}
