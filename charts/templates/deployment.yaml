@@ -74,10 +74,8 @@ spec:
 
           {{- if and $container.envFrom ($container.envFrom.enable | default false) }}
           envFrom:
-            {{- range $container.envFrom.secrets | default list }}
             - secretRef:
-                name: {{ .name }}
-            {{- end }}
+                name: {{ $.Values.fullnameOverride }}
           {{- end }}
 
           {{- if and $container.command ($container.command.enable | default false) }}
@@ -145,10 +143,8 @@ spec:
 
           {{- if and $container.envFrom ($container.envFrom.enable | default false) }}
           envFrom:
-            {{- range $container.envFrom.secrets | default list }}
             - secretRef:
-                name: {{ .name }}
-            {{- end }}
+                name: {{ $.Values.fullnameOverride }}
           {{- end }}
 
           {{- if and $container.command ($container.command.enable | default false) }}

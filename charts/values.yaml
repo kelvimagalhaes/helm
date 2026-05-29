@@ -49,8 +49,6 @@ deployment:
 
         envFrom:
           enable: false
-          secrets:
-            - name: nome-secrets
 
         # Sobrescrever comando padrão (opcional)
         command:
@@ -118,8 +116,6 @@ deployment:
 
       envFrom:
         enable: false
-        secrets:
-          - name: nome-secrets
 
       # Sobrescrever comando padrão (opcional)
       command:

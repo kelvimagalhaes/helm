@@ -75,10 +75,8 @@ spec:
 
           {{- if ($container.envFrom | default dict).enable | default false }}
           envFrom:
-            {{- range ($container.envFrom.secrets | default list) }}
             - secretRef:
-                name: {{ .name }}
-            {{- end }}
+                name: {{ $.Values.fullnameOverride }}
           {{- end }}
 
           {{- if ($container.command | default dict).enable | default false }}
