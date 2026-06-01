@@ -64,11 +64,25 @@ spec:
                 - containerPort: {{ . }}
               {{- end }}
 
-              {{- if ($container.envs | default dict).enable | default false }}
+              {{- $plainEnvs := and (($container.envs | default dict).enable | default false) (gt (len (($container.envs | default dict).env | default list)) 0) }}
+              {{- $secretEnvs := and (($container.envVarsFromSecrets | default dict).enable | default false) (gt (len (($container.envVarsFromSecrets | default dict).vars | default list)) 0) }}
+              {{- if or $plainEnvs $secretEnvs }}
               env:
+                {{- if $plainEnvs }}
                 {{- range $env := ($container.envs.env | default list) }}
                 - name: {{ $env.key }}
                   value: {{ $env.value | quote }}
+                {{- end }}
+                {{- end }}
+                {{- if $secretEnvs }}
+                {{- $defaultSecret := $container.envVarsFromSecrets.secretName | default $.Values.fullnameOverride }}
+                {{- range $sv := $container.envVarsFromSecrets.vars | default list }}
+                - name: {{ $sv.key }}
+                  valueFrom:
+                    secretKeyRef:
+                      name: {{ $sv.secretName | default $defaultSecret }}
+                      key: {{ $sv.value | default $sv.key }}
+                {{- end }}
                 {{- end }}
               {{- end }}
 
