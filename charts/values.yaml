@@ -50,6 +50,17 @@ deployment:
         envFrom:
           enable: false
 
+        # Mapeia chaves de uma Secret para variáveis de ambiente individuais
+        # (valueFrom.secretKeyRef). Sem secretName, resolve a Secret pelo
+        # fullnameOverride. 'key' = nome da variável no container; 'value' =
+        # chave dentro da Secret.
+        envVarsFromSecrets:
+          enable: false
+          # secretName: pid{001-999}-nome-app-{dev,hom,qa,prod}
+          vars:
+            - key: DB_PASSWORD
+              value: DB_PASSWORD
+
         # Sobrescrever comando padrão (opcional)
         command:
           enable: false
@@ -116,6 +127,17 @@ deployment:
 
       envFrom:
         enable: false
+
+      # Mapeia chaves de uma Secret para variáveis de ambiente individuais
+      # (valueFrom.secretKeyRef). Sem secretName, resolve a Secret pelo
+      # fullnameOverride. 'key' = nome da variável no container; 'value' =
+      # chave dentro da Secret.
+      envVarsFromSecrets:
+        enable: false
+        # secretName: pid{001-999}-nome-app-{dev,hom,qa,prod}
+        vars:
+          - key: DB_PASSWORD
+            value: DB_PASSWORD
 
       # Sobrescrever comando padrão (opcional)
       command:
@@ -447,6 +469,17 @@ statefulset:
 
           # Close Custom
 
+      # Mapeia chaves de uma Secret para variáveis de ambiente individuais
+      # (valueFrom.secretKeyRef). Sem secretName, resolve a Secret pelo
+      # fullnameOverride. 'key' = nome da variável no container; 'value' =
+      # chave dentro da Secret.
+      envVarsFromSecrets:
+        enable: false
+        # secretName: pid{001-999}-nome-app-{dev,hom,qa,prod}
+        vars:
+          - key: DB_PASSWORD
+            value: DB_PASSWORD
+
       command:
         enable: false
         command: ["/start.sh"]
@@ -553,6 +586,17 @@ job:
         enable: false
         secretName:
           - name: nome-secret
+
+      # Mapeia chaves de uma Secret para variáveis de ambiente individuais
+      # (valueFrom.secretKeyRef). Sem secretName, resolve a Secret pelo
+      # fullnameOverride. 'key' = nome da variável no container; 'value' =
+      # chave dentro da Secret.
+      envVarsFromSecrets:
+        enable: false
+        # secretName: pid{001-999}-nome-app-{dev,hom,qa,prod}
+        vars:
+          - key: DB_PASSWORD
+            value: DB_PASSWORD
 
       command:
         enable: false
