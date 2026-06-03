@@ -39,21 +39,14 @@ deployment:
 
         # Variáveis de ambiente
         envs:
-          enable: false
+          enable: true
           env:
             - key: TZ
               value: America/Campo_Grande
-            # Custom VARS
-
-            # Close Custom
 
         envFrom:
           enable: false
 
-        # Mapeia chaves de uma Secret para variáveis de ambiente individuais
-        # (valueFrom.secretKeyRef). Sem secretName, resolve a Secret pelo
-        # fullnameOverride. 'key' = nome da variável no container; 'value' =
-        # chave dentro da Secret.
         envVarsFromSecrets:
           enable: false
           # secretName: pid{001-999}-nome-app-{dev,hom,qa,prod}
