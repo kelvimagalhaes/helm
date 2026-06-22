@@ -334,6 +334,40 @@ httproutes:
 
 
 ##################################################
+#           Valores IngressRoutes (Traefik CRD)  #
+##################################################
+ingressroutes:
+  enabled: false
+
+  routes:
+    - hostname: dns.inovvati.com.br
+      entryPoints:
+        - websecure
+      tls:
+        secretName: inovvati-com-br-tls
+        # certResolver: le   # alternativa ao secretName
+      paths:
+        - path: /
+          service: pid{001-999}-nome-app-{dev,hom,qa,prod}-service
+          port: 8080
+          serversTransport: ""  # nome do ServersTransport, deixe vazio se não usar
+          middlewares: []
+          # middlewares:
+          #   - strip-api-prefix
+
+##################################################
+#         Valores ServersTransport (Traefik CRD) #
+##################################################
+serversTransports:
+  enabled: false
+
+  transports:
+    - name: pid{001-999}-nome-app-{dev,hom,qa,prod}-transport
+      insecureSkipVerify: false   # true para backends com certificado self-signed
+      # rootCAs:
+      #   - /path/to/ca.crt
+
+##################################################
 #              Valores para o PV                 #
 ##################################################
 pvs:
