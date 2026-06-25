@@ -37,6 +37,10 @@ spec:
       services:
         - name: {{ .service }}
           port: {{ .port }}
+          {{- $scheme := default "" .scheme | toString }}
+          {{- if or (eq $scheme "http") (eq $scheme "https") }}
+          scheme: {{ $scheme }}
+          {{- end }}
           {{- if .serversTransport }}
           serversTransport: {{ .serversTransport }}
           {{- end }}
