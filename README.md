@@ -140,8 +140,8 @@ spec:
 - Labels e anotações padronizadas para rastreabilidade
 
 ## Manutenção
-- **Equipe DevOps Inovvati**
-- Email: infra@inovvati.com.br
+- **Equipe DevOps**
+- Email: infra@example.com
 
 ## Fontes e Referências
 - [Documentação Helm](https://helm.sh/docs/)
@@ -150,4 +150,4 @@ spec:
 
 ---
 
-> Este chart é mantido para uso interno da Infrapilot/Inovvati.
+> Este chart é mantido como template genérico para deploys Kubernetes.

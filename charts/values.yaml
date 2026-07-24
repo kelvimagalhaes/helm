@@ -19,7 +19,7 @@ deployment:
     containers:
       - name: init-app
         image:
-          name: harbor.inovvati.com.br/{repo}/{pid{001-999}-nome-app}
+          name: registry.example.com/{repo}/{pid{001-999}-nome-app}
           tag: "${DEPLOYMENT_IMAGE_TAG}"
           pullPolicy: IfNotPresent # Always | IfNotPresent | Never
           updateTagFromPipeline: true
@@ -78,7 +78,7 @@ deployment:
         imagePullSecrets:
           enable: true
           secrets:
-            - name: registry-inovvati
+            - name: registry-credentials
 
 ##################################################
 #      FIM InitContainers                        #
@@ -87,7 +87,7 @@ deployment:
   containers:
     - name: pid{001-999}-nome-app-{dev,hom,qa,prod}
       image:
-        name: harbor.inovvati.com.br/{repo}/{pid{001-999}-nome-app}
+        name: registry.example.com/{repo}/{pid{001-999}-nome-app}
         tag: "${DEPLOYMENT_IMAGE_TAG}"
         pullPolicy: IfNotPresent # Always | IfNotPresent | Never
         updateTagFromPipeline: true
@@ -158,7 +158,7 @@ deployment:
       imagePullSecrets:
         enable: true
         secrets:
-          - name: registry-inovvati
+          - name: registry-credentials
 
       # Probes (verificação de integridade)
       probes:
@@ -199,7 +199,7 @@ volumes:
   - name: application-nfs-volume
     enable: false
     type: nfs
-    server: nfs.inovvati.corp
+    server: nfs.example.local
     path: /path
 
   # Volume Secret (informações sensíveis)
@@ -297,7 +297,7 @@ ingress:
         value: /$1
 
   rules:
-    - host: dns.inovvati.corp
+    - host: app.example.local
       paths:
         - path: /caminho1
           pathType: Prefix
@@ -312,7 +312,7 @@ httproutes:
   enabled: false
 
   routes:
-    - hostname: dns-interno.inovvati.corp
+    - hostname: internal.example.local
       typeDns: internal
       paths:
         - path: /
@@ -322,7 +322,7 @@ httproutes:
           middlewares:
             - strip-api-prefix
 
-#    - hostname: dns-interno.inovvati.com.br
+#    - hostname: internal.example.com
 #      typeDns: public
 #      paths:
 #        - path: /
@@ -340,11 +340,11 @@ ingressroutes:
   enabled: false
 
   routes:
-    - hostname: dns.inovvati.com.br
+    - hostname: app.example.com
       entryPoints:
         - websecure
       tls:
-        secretName: inovvati-com-br-tls
+        secretName: example-com-tls
         # certResolver: le   # alternativa ao secretName
       paths:
         - path: /
@@ -466,7 +466,7 @@ statefulset:
   containers:
     - name: pid{001-999}-nome-app-{dev,hom,qa,prod}
       image:
-        name: harbor.inovvati.com.br/{repo}/{pid{001-999}-nome-app}
+        name: registry.example.com/{repo}/{pid{001-999}-nome-app}
         tag: "${DEPLOYMENT_IMAGE_TAG}"
         updateTagFromPipeline: true
 
@@ -521,7 +521,7 @@ statefulset:
       imagePullSecrets:
         enable: false
         secrets:
-          - name: registry-inovvati
+          - name: registry-credentials
 
       probes:
         enable: false
@@ -547,7 +547,7 @@ volumes:
   - name: nfs-volume
     enable: false
     type: nfs
-    server: nfs.inovvati.corp
+    server: nfs.example.local
     path: /path
 
   - name: secret-volume
@@ -584,7 +584,7 @@ job:
   containers:
     - name: pid{001-999}-nome-app-{dev,hom,qa,prod}
       image:
-        name: harbor.inovvati.com.br/{repo}/{pid{001-999}-nome-app}
+        name: registry.example.com/{repo}/{pid{001-999}-nome-app}
         tag: "${DEPLOYMENT_IMAGE_TAG}"
         pullPolicy: IfNotPresent
         updateTagFromPipeline: true
@@ -642,7 +642,7 @@ job:
       imagePullSecrets:
         enable: true
         secrets:
-          - name: registry-inovvati
+          - name: registry-credentials
 
       volumeMounts:
         enable: false

@@ -1,6 +1,6 @@
 apiVersion: v2
-name: inovvati-workload
-description: Helm chart genérico para deploy de workloads Kubernetes da Inovvati
+name: generic-workload
+description: Helm chart genérico para deploy de workloads Kubernetes
 type: application
 version: 0.2.0
 appVersion: "0.2.0"
@@ -10,13 +10,12 @@ keywords:
   - helm
   - argocd
   - gitops
-  - inovvati
   - workload
 
 maintainers:
-  - name: Equipe DevOps Inovvati
-    email: infraestrutura@inovvati.com.br
-    url: https://dns.inovvati.corp
+  - name: Equipe DevOps
+    email: infra@example.com
+    url: https://example.com
 
 sources:
-  - https://dev.azure.com/dr34mt34m/DEVOPS/_git/helm
+  - https://github.com/example/helm
